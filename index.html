@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KIDAN 3D AI STUDIO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b18;color:#f5f5ff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#11172b;border-bottom:1px solid #293453}
+.logo{font-size:22px;font-weight:bold;color:#75e5ff}
+header p{color:#9caac8;font-size:12px}
+main{max-width:850px;margin:auto;padding:18px}
+.card{background:#11182b;border:1px solid #293653;border-radius:15px;padding:18px;margin-bottom:17px}
+h2{font-size:17px;margin-top:0;color:#83eaff}
+label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd5ee}
+input,textarea,select{width:100%;padding:12px;background:#090f20;color:white;border:1px solid #354361;border-radius:9px;font-size:14px}
+textarea{min-height:110px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:linear-gradient(100deg,#1679d4,#813ee5);color:white;border:0;padding:14px;border-radius:10px;font-weight:bold;width:100%;margin-top:16px;font-size:14px}
+button:active{opacity:.8}
+.preview{height:190px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#365d91,#171c46 55%,#080b18);display:flex;align-items:center;justify-content:center;text-align:center;color:#a9eaff}
+.small{font-size:12px;color:#94a3bd;line-height:1.6}
+.status{padding:12px;background:#0c2630;border-radius:9px;color:#78eacb;font-size:13px;margin-top:12px;display:none}
+footer{text-align:center;color:#71809f;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">✦ KIDAN 3D AI STUDIO</div>
+ <p>CREATE YOUR OWN 3D ANIME WORLD</p>
+</header>
+
+<main>
+ <section class="card">
+  <h2>🎬 Anime Video Generator</h2>
+  <p class="small">Buat konsep animasi 3D Anime melalui satu studio.</p>
+  <label>Judul proyek</label>
+  <input id="project" placeholder="Contoh: ULTRA — THE LAST CONFESSION">
+  <label>Prompt cerita / instruksi animasi</label>
+  <textarea id="prompt" placeholder="Ceritakan animasi yang ingin kamu buat..."></textarea>
+ </section>
+
+ <section class="card">
+  <h2>⚙️ Video Settings</h2>
+  <label>Mode pengaturan</label>
+  <select id="mode" onchange="changeMode()">
+   <option value="manual">Manual</option>
+   <option value="auto">Otomatis</option>
+  </select>
+  <div id="manual">
+   <div class="grid">
+    <div>
+     <label>Durasi</label>
+     <select id="duration">
+      <option>10</option><option>20</option>
+      <option selected>40</option><option>60</option>
+     </select>
+    </div>
+    <div>
+     <label>Rasio</label>
+     <select id="ratio">
+      <option selected>16:9</option><option>9:16</option>
+      <option>1:1</option><option>4:3</option><option>21:9</option>
+     </select>
+    </div>
+    <div>
+     <label>Resolusi</label>
+     <select id="resolution">
+      <option>480p</option><option>720p</option>
+      <option selected>1080p</option><option>1440p</option><option>2160p</option>
+     </select>
+    </div>
+    <div>
+     <label>Frame Rate</label>
+     <select id="fps">
+      <option>24</option><option selected>30</option>
+      <option>48</option><option>60</option>
+     </select>
+    </div>
+   </div>
+  </div>
+  <p class="small">Pengaturan manual dapat diubah kapan saja. Mode otomatis tersedia sebagai alternatif.</p>
+ </section>
+
+ <section class="card">
+  <h2>🎭 Character Studio</h2>
+  <label>Nama karakter</label>
+  <input id="character" placeholder="Nama karakter utama">
+  <label>Deskripsi penampilan karakter</label>
+  <textarea id="appearance" placeholder="Wajah, rambut, pakaian, tinggi badan, dan ciri khas..."></textarea>
+  <label>Konsistensi karakter</label>
+  <select id="consistent">
+   <option value="on">ON</option>
+   <option value="off">OFF</option>
+  </select>
+ </section>
+
+ <section class="card">
+  <h2>🎙️ Audio & Lip-sync</h2>
+  <label>Unggah audio narasi</label>
+  <input type="file" id="audio" accept="audio/*">
+  <audio id="player" controls style="width:100%;margin-top:12px;display:none"></audio>
+  <label>Pengaturan Lip-sync</label>
+  <select id="lipsync">
+   <option value="on">ON</option>
+   <option value="off">OFF</option>
+  </select>
+ </section>
+
+ <section class="card">
+  <h2>🧠 Import AI Skills</h2>
+  <label>Unggah file Skill</label>
+  <input type="file" id="skills" accept=".md,.txt,.json,.zip">
+  <p class="small">Format yang diterima: SKILL.md, TXT, JSON, ZIP. Pada prototype ini file hanya dipilih, belum dieksekusi atau diintegrasikan ke mesin AI.</p>
+  <div id="skillname" class="small"></div>
+ </section>
+
+ <section class="card">
+  <h2>🎞️ Preview Studio</h2>
+  <div class="preview">
+   <div>
+    <div style="font-size:42px">✦</div>
+    <strong>KIDAN 3D ANIME</strong>
+    <p class="small">Preview area</p>
+   </div>
+  </div>
+  <button onclick="generate()">BUAT KONSEP ANIMASI</button>
+  <div id="status" class="status"></div>
+  <p class="small">Prototype tampilan: tombol ini memeriksa input dan menampilkan ringkasan. Belum melakukan rendering AI atau menghasilkan MP4.</p>
+ </section>
+</main>
+
+<footer>KIDAN 3D AI STUDIO · CREATED FOR ANIME CREATORS</footer>
+
+<script>
+const audio=document.getElementById('audio');
+audio.addEventListener('change',()=>{
+ const f=audio.files[0];
+ const player=document.getElementById('player');
+ if(f){
+  player.src=URL.createObjectURL(f);
+  player.style.display='block';
+ }
+});
+
+document.getElementById('skills').addEventListener('change',e=>{
+ const f=e.target.files[0];
+ document.getElementById('skillname').textContent=
+ f?'File dipilih: '+f.name:'';
+});
+
+function changeMode(){
+ const auto=document.getElementById('mode').value==='auto';
+ document.getElementById('manual').style.display=auto?'none':'block';
+}
+
+function generate(){
+ const prompt=document.getElementById('prompt').value.trim();
+ const status=document.getElementById('status');
+ if(!prompt){
+  alert('Silakan isi prompt cerita terlebih dahulu.');
+  return;
+ }
+ const auto=document.getElementById('mode').value==='auto';
+ const settings=auto?'Pengaturan otomatis':
+ document.getElementById('duration').value+' detik · '+
+ document.getElementById('ratio').value+' · '+
+ document.getElementById('resolution').value+' · '+
+ document.getElementById('fps').value+' FPS';
+ status.style.display='block';
+ status.textContent='Konsep berhasil disiapkan. '+settings+
+ '. Ini masih simulasi prototype, bukan hasil render AI.';
+}
+</script>
+</body>
+</html>
